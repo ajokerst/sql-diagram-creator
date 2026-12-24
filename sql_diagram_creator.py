@@ -21,7 +21,7 @@ try:
 except ImportError:
     sys.exit("The 'sqlglot' package is missing. Install it with:  python -m pip install sqlglot")
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 
 # ---------- Finding the queries in a script ----------

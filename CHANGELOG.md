@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 - 2026-12-24
 
 - Reads queries that are followed by `FOR UPDATE`, `FOR READ ONLY` (cursors) or `WITH CHECK OPTION` (views)
 - Reads queries without a semicolon before `KILL`, `BACKUP`, `RESTORE`, `ENABLE TRIGGER` or `DISABLE TRIGGER`
