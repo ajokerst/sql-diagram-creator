@@ -45,9 +45,11 @@ COMMENT_END = re.compile(r"/\*|\*/")
 
 # Words that begin another statement, so they end the query before them.
 STATEMENT_WORDS = set("""
-    ALTER BEGIN BREAK BULK CLOSE COMMIT CONTINUE CREATE DBCC DEALLOCATE DECLARE DENY DROP EXEC EXECUTE GOTO GRANT
-    IF INSERT DELETE UPDATE MERGE OPEN PRINT RAISERROR RETURN REVOKE ROLLBACK SAVE SET THROW TRUNCATE USE WAITFOR WHILE
+    ALTER BACKUP BEGIN BREAK BULK CLOSE COMMIT CONTINUE CREATE DBCC DEALLOCATE DECLARE DENY DROP EXEC EXECUTE GOTO GRANT
+    IF INSERT KILL RESTORE DELETE UPDATE MERGE OPEN PRINT RAISERROR RETURN REVOKE ROLLBACK SAVE SET THROW TRUNCATE USE WAITFOR WHILE
 """.split())
+# Pairs that do the same: the end of a cursor or view, and statements whose first word can also be a name.
+OTHER_ENDS = {("FOR", "UPDATE"), ("FOR", "READ"), ("WITH", "CHECK"), ("ENABLE", "TRIGGER"), ("DISABLE", "TRIGGER")}
 MAIN_WORDS = {"SELECT", "INSERT", "UPDATE", "DELETE", "MERGE"}
 
 
@@ -125,6 +127,8 @@ def find_queries(sql: str) -> list[str]:
                         break
                     needs_select = False
                 elif text == "WITH" and starts_cte(tokens, i):
+                    break
+                elif (text, tokens[i + 1][1] if i + 1 < len(tokens) else "") in OTHER_ENDS:
                     break
                 elif text == "FETCH" and previous not in ("ROW", "ROWS"):
                     break

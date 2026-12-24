@@ -37,6 +37,17 @@ class FindQueries(unittest.TestCase):
         self.check("SELECT a FROM t\nSELECT b FROM u\nSET @x = 1\nSELECT c FROM v\nEXEC p\nIF @x = 1 SELECT d FROM w ELSE SELECT e FROM z",
                    "SELECT a FROM t", "SELECT b FROM u", "SELECT c FROM v", "SELECT d FROM w", "SELECT e FROM z")
 
+    def test_cursor_and_view_endings(self):
+        for ending in ("FOR UPDATE OF a", "FOR UPDATE", "FOR READ ONLY", "WITH CHECK OPTION"):
+            self.check(f"DECLARE c CURSOR FOR\nSELECT a FROM t WHERE a > 0\n{ending}\nOPEN c", "SELECT a FROM t WHERE a > 0")
+        self.check("SELECT a FROM t WITH (NOLOCK) FOR XML PATH('')", "SELECT a FROM t WITH (NOLOCK) FOR XML PATH('')")
+
+    def test_more_statements_without_semicolons(self):
+        for text in ("KILL 55", "BACKUP DATABASE d TO DISK = 'x'", "RESTORE DATABASE d FROM DISK = 'x'",
+                     "ENABLE TRIGGER r ON t", "DISABLE TRIGGER r ON t"):
+            self.check(f"SELECT a FROM t\n{text}\n", "SELECT a FROM t")
+        self.check("SELECT Enable, t.Disable, x AS enable FROM t", "SELECT Enable, t.Disable, x AS enable FROM t")
+
     def test_set_operations(self):
         self.check("SELECT a FROM t\nUNION ALL\nSELECT b FROM u EXCEPT SELECT c FROM v", "SELECT a FROM t UNION ALL SELECT b FROM u EXCEPT SELECT c FROM v")
 
